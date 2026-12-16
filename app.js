@@ -23,10 +23,22 @@ const big='font-size:46px;font-weight:800;line-height:1.15;margin-top:6px';
 const cap='color:var(--mut);font-weight:700;font-size:16px';
 return `<div style="max-width:640px;margin:0 auto"><div class="card" style="text-align:center;padding:24px 18px"><div style="${cap}">الرصيد الدفتري (اللي التطبيق بيحسبه)</div><div style="${big}">${fmt(book)} <span style="font-size:22px;font-weight:700;color:var(--mut)">ج</span></div></div>
 <div class="card" style="padding:24px 18px"><div style="text-align:center;${cap}">الرصيد الفعلي في المحفظة</div><div style="text-align:center;${big};color:${a===null?'var(--mut)':'var(--bl2)'}">${a===null?'—':fmt(a)} <span style="font-size:22px;font-weight:700;color:var(--mut)">ج</span></div>
-<div class="row" style="gap:8px;flex-wrap:nowrap;margin-top:16px"><input id="aa" type="number" inputmode="decimal" placeholder="المبلغ الموجود فعليًا" value="${a===null?'':a}" style="flex:1"><button class="btn g" style="flex:none;padding:14px 20px" onclick="sAct()">حفظ</button></div>
+<div class="row" style="gap:8px;flex-wrap:nowrap;margin-top:16px"><input id="aa" type="number" inputmode="decimal" placeholder="المبلغ الموجود فعليًا" value="${a===null?'':a}" oninput="liveDiff()" style="flex:1"><button class="btn g" style="flex:none;padding:14px 20px" onclick="sAct()">حفظ</button></div>
 <p style="text-align:center;color:var(--mut);font-size:14px;margin:12px 0 0">${when?'آخر تحديث: '+when:'لسه مفيش رصيد فعلي محفوظ'}</p></div>
-<div class="card" style="text-align:center;padding:24px 18px;box-shadow:0 0 0 2px ${diff===null?'var(--ln)':col} inset"><div style="${cap}">الفرق (الفعلي − الدفتري)</div><div style="${big};color:${col}">${diff===null?'—':(diff>0?'+':'')+fmt(diff)+' ج'}</div>
-<div style="display:inline-block;margin-top:12px;padding:8px 20px;border-radius:999px;font-weight:800;font-size:17px;background:${soft};color:${col}">${lab}</div></div></div>`}
+<div id="dcard" class="card" style="text-align:center;padding:24px 18px;box-shadow:0 0 0 2px ${diff===null?'var(--ln)':col} inset"><div style="${cap}">الفرق (الفعلي − الدفتري)</div><div id="dval" style="${big};color:${col}">${diff===null?'—':(diff>0?'+':'')+fmt(diff)+' ج'}</div>
+<div id="dlab" style="display:inline-block;margin-top:12px;padding:8px 20px;border-radius:999px;font-weight:800;font-size:17px;background:${soft};color:${col}">${lab}</div></div></div>`}
+function liveDiff(){const book=bookBal(),el=$('#aa'),raw=el?String(el.value).trim():'';let v=null;
+if(raw!==''){const n=+raw;if(!isNaN(n))v=n}
+if(v===null){const sv=S.set.actualAmt;v=(sv===undefined||sv===null||sv==='')?null:+sv}
+const diff=v===null?null:v-book;
+const col=diff===null?'var(--mut)':(diff>0?'var(--gr)':(diff<0?'var(--rd)':'var(--bl2)'));
+const lab=diff===null?'لسه مفيش مقارنة':(diff>0?'زيادة':(diff<0?'عجز':'مطابق'));
+const soft=(diff===null||diff===0)?'rgba(21,101,216,.10)':(diff>0?'rgba(30,158,90,.12)':'rgba(217,45,45,.12)');
+const dv=$('#dval'),lb=$('#dlab'),cd=$('#dcard');
+if(dv){dv.textContent=diff===null?'—':(diff>0?'+':'')+fmt(diff)+' ج';dv.style.color=col}
+if(lb){lb.textContent=lab;lb.style.color=col;lb.style.background=soft}
+if(cd){cd.style.boxShadow='0 0 0 2px '+(diff===null?'var(--ln)':col)+' inset'}
+}
 function sAct(){const v=$('#aa').value.trim();if(v===''||isNaN(+v)){alert('اكتب الرصيد الفعلي');return}S.set.actualAmt=+v;S.set.actualAt=new Date().toISOString();save();render()}
 function memStats(){const ref=lastM(),n=k=>+k.slice(0,4)*12+ +k.slice(5);return S.mem.map(m=>{const l=S.inc.filter(x=>x.name==m.name),ms=[...new Set(l.map(x=>x.m).filter(Boolean))].sort(),last=ms.length?ms[ms.length-1]:'';return{...m,tot:sum(l),cnt:ms.length,last,reg:!!last&&n(ref)-n(last)<=2}})}
 function R(k){const all=k=='all',fi=S.inc.filter(x=>all||x.m==k),fe=S.exp.filter(x=>all||x.m==k),TI=sum(fi),TE=sum(fe),open=all?(+S.set.open||0):(+S.set.open||0)+sum(S.inc.filter(x=>x.m<k))-sum(S.exp.filter(x=>x.m<k)),pay={},cat={};fi.forEach(x=>pay[x.name]=(pay[x.name]||0)+x.amt);fe.forEach(x=>cat[x.cat]=(cat[x.cat]||0)+x.amt);return{k,t:all?'التقرير الشامل':'تقرير شهر '+ml(k),TI,TE,open,close:open+TI-TE,payers:Object.entries(pay).sort((a,b)=>b[1]-a[1]),cats:Object.entries(cat).sort((a,b)=>b[1]-a[1]),exps:fe,miss:all?[]:S.mem.filter(m=>!pay[m.name]).map(m=>m.name)}}
