@@ -84,7 +84,8 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--bl2);backgr
 <style>button,a,[onclick],[role=button],select,summary,label[for],input[type=checkbox],input[type=radio],.lzbtn,.lzrow,.lzcard,.lzln{cursor:pointer}button:disabled,[disabled]{cursor:default}
 @media(max-width:899px){
 #app{flex-direction:column}
-#col{order:1}
+#col{order:1;height:auto;flex:1 1 auto;min-height:0}
+main{min-height:0}
 nav{order:2;flex-direction:row;flex:none;width:auto;border-inline-end:0;border-top:1px solid var(--ln);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));gap:4px;overflow:visible;box-shadow:0 -8px 22px #0a3d9114}
 nav .br{display:none}
 nav button{flex:1 1 0;min-width:0;border-radius:16px;padding:7px 2px 6px;font-size:10px;line-height:1.15;font-weight:800;white-space:normal}
